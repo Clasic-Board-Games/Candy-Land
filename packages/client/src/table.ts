@@ -5,6 +5,7 @@ import { Board3D } from './board3d.js';
 import { forget, net, remember, type TableInfo } from './net.js';
 import { setSetting, app } from './state.js';
 import { $, esc, toast } from './ui.js';
+import { bridge } from './launcher-bridge.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -83,7 +84,7 @@ export async function enter(r: Room) {
   r.onMessage('pong', () => {});
   r.onLeave(code => {
     if (room !== r) return;
-    room = null; T = null; forget();
+    room = null; T = null; forget(); bridge.setTable(null);
     if (code === 4001) toast('The host removed you from this table.');
     if (location.hash === '#play') location.hash = 'lobby';
   });
@@ -91,7 +92,7 @@ export async function enter(r: Room) {
 
 export async function leave(goLobby = true) {
   const r = room;
-  room = null; T = null; forget();
+  room = null; T = null; forget(); bridge.setTable(null);
   clearTimeout(autoT);
   await r?.leave().catch(() => {});
   if (goLobby) location.hash = 'lobby';
@@ -226,10 +227,22 @@ function renderPlayers(v: GameView | null) {
   }).join('');
 }
 
+/** Tell the launcher which table you sit at, so friends you invite land here and show up in the waiting room. */
+function reportTable() {
+  const t = T;
+  if (!t || t.spectator || t.you === null) { bridge.setTable(null); return; }
+  const people = t.seats.filter(s => !s.bot).length;
+  bridge.setTable({ id: t.roomId, name: t.settings.name, status: t.status === 'waiting' ? 'waiting' : 'playing', openSeats: Math.max(0, t.settings.players - people) });
+}
+
 function renderWaiting(on: boolean) {
+  reportTable();
   const box = $('#waiting');
   box.hidden = !on || !T;
   if (!on || !T) return;
+  const word: Record<string, string> = { sent: 'Invited, waiting for them', later: 'Coming after their game', joined: 'On the way!', declined: "Can't play right now" };
+  const inv = bridge.invited(T.roomId, T.seats.map(s => s.id));
+  const coming = inv.filter(i => i.status !== 'declined').length;
   const host = T.seats.find(s => s.host);
   const iAmHost = T.you !== null && T.seats[T.you]?.host;
   const mine = T.you !== null ? T.seats[T.you] : null;
@@ -239,12 +252,14 @@ function renderWaiting(on: boolean) {
     <p class="note">${esc(T.summary.join(' '))}</p>
     ${mine ? `<div class="label">Pick your pal</div><div class="pals">${PALS.map((n, i) => `<button data-pal="${i}" class="${mine.pal === i ? 'on' : ''}" ${taken.has(i) ? 'disabled' : ''}>${pawnSvg(i, 34)}<b>${n}</b></button>`).join('')}</div>` : ''}
     <div class="label">Seats (${T.seats.length} of ${T.settings.players})</div>
-    <div class="seats">${T.seats.map((s, i) => `<div class="seat">${pawnSvg(s.pal, 24)}<span><b>${esc(s.name)}</b><small>${s.bot ? 'Bot buddy' : s.host ? 'Host' : 'Family'}${T!.settings.first === 'pick' && T!.firstSeat === i ? ' · goes first' : ''}</small></span>
+    <div class="seats">${T.seats.map((s, i) => `<div class="seat">${pawnSvg(s.pal, 24)}${s.bot ? '' : bridge.avatarImg(s.id, s.name, 30)}<span><b>${esc(s.name)}</b><small>${s.bot ? 'Bot buddy' : s.host ? 'Host' : 'Family'}${T!.settings.first === 'pick' && T!.firstSeat === i ? ' · goes first' : ''}</small></span>
       ${iAmHost && T!.settings.first === 'pick' ? `<button data-first="${i}" class="${T!.firstSeat === i ? 'on' : ''}" title="The youngest player goes first">${T!.firstSeat === i ? 'First' : 'Go first'}</button>` : ''}
       ${iAmHost && s.bot ? `<button data-remove="${i}" aria-label="Remove ${esc(s.name)}">Remove</button>` : ''}</div>`).join('')}
-      ${Array.from({ length: T.settings.players - T.seats.length }, () => `<div class="seat open"><span><b>Open seat</b><small>Family can join from the lobby${iAmHost ? ', or add a bot buddy' : ''}</small></span>${iAmHost ? '<button data-addbot>Add bot</button>' : ''}</div>`).join('')}
+      ${inv.map(i => `<div class="seat open lb-invited lb-${i.status}"><img class="lb-av" src="${bridge.avatar(i.id, i.name)}" width="30" height="30" alt=""><span><b>${esc(i.name)}</b><small>${word[i.status] ?? 'Invited'}</small></span></div>`).join('')}
+      ${Array.from({ length: Math.max(0, T.settings.players - T.seats.length - coming) }, () => `<div class="seat open"><span><b>Open seat</b><small>Family can join from the lobby${iAmHost ? ', or add a bot buddy' : ''}</small></span>${iAmHost ? '<button data-addbot>Add bot</button>' : ''}</div>`).join('')}
     </div>
     ${T.settings.first === 'pick' && iAmHost ? '<p class="note">Official rule: the youngest player goes first. Tap "Go first" on them.</p>' : ''}
+    ${mine ? bridge.inviteButtonHtml('Invite family to play', 'pri') : ''}
     ${iAmHost ? '<button class="big" data-start>Start the game</button><small class="note">Empty seats get bot buddies.</small>' : `<p class="note">Waiting for ${esc(host?.name ?? 'the host')} to start.</p>`}
   </div>`;
 }
@@ -275,6 +290,7 @@ function draw() {
 }
 
 export function initTable() {
+  bridge.onChange(() => { if (T && T.status === 'waiting') renderWaiting(true); });
   $('#deck').addEventListener('click', draw);
   $('#viewBtn').addEventListener('click', () => { const o = board?.toggleOverview(); $('#viewBtn').textContent = o ? 'Follow pawn' : 'Whole trail'; });
   $('#autoBtn').addEventListener('click', () => { setSetting('autoDraw', !app.settings.game.autoDraw); renderAll(T?.view ?? null); });

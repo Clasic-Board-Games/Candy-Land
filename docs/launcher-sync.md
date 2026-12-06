@@ -71,3 +71,12 @@ work exactly as in the Iron Horizon contract. Reports go to `POST /v1/reports`, 
 | `GAME_ID` | Defaults to `sugar-trail` |
 | `BOT_DELAY_MS` | Extra pause before a bot draws (default 700) |
 | `WAIT_FOR_ANIMATION` | `0` makes bots skip waiting for move animations (tests) |
+
+## Who's at the table (friends' invites and avatars)
+
+`packages/client/src/launcher-bridge.ts` (the same file in every game) talks to the launcher page
+this game is framed in, over `postMessage`. The waiting room tells the launcher which table you sit at,
+shows every seated player with their launcher avatar, lists friends invited to the table (Invited, On the
+way, Can't make it) and has an **Invite friends** button that opens the launcher's Friends drawer. A friend
+who accepts opens the game with `#join=<table id>` and lands straight at your table. Protocol: "Who's at
+the table" in the launcher's docs/LAUNCHER_SYNC.md. No server changes; outside the launcher nothing changes.
