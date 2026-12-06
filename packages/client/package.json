@@ -1,0 +1,19 @@
+{
+  "name": "@sugar/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sugar/rules": "0.1.0",
+    "colyseus.js": "^0.16.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

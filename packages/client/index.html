@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#c2429c">
+<title>Sugar Trail</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+  <!-- Lobby -->
+  <section id="lobby" class="view page">
+    <header class="top"><span class="icon"></span><h1>Sugar Trail</h1><span id="online" class="online">Connecting…</span></header>
+    <div class="scroll">
+      <p id="lobbyState" class="note"></p>
+      <div class="hero">
+        <div class="hero-head"><div><h2>Quick play</h2><p>Jump in. Bot buddies fill empty seats.</p></div><span id="qPals" class="bob"></span></div>
+        <div class="label light">How many players?</div>
+        <div id="qPlayers" class="pills"></div>
+        <div class="label light">Play with</div>
+        <div id="qFill" class="pills two"></div>
+        <button id="playNow" class="big sun">Play now</button>
+        <small>Want your own rules? <a href="#setup">Create a table</a> · <button class="link" data-rules>How to play</button></small>
+      </div>
+      <div class="sec"><div class="sechead"><h2>Open tables</h2><a class="btn dark" href="#setup">+ Create table</a></div><div id="openTables"></div></div>
+      <div class="sec"><h2>Playing now</h2><div id="liveTables"></div></div>
+    </div>
+  </section>
+
+  <!-- Create a table -->
+  <section id="setup" class="view page">
+    <header class="top"><a href="#lobby" class="back" aria-label="Back to lobby"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Create a table</h1></header>
+    <div class="scroll">
+      <label class="label" for="sName">Table name</label>
+      <input id="sName" maxlength="40" placeholder="Saturday sweets">
+      <div class="label">Pick your pal</div><div id="sPals" class="pals"></div>
+      <div class="label">Players</div><div id="sPlayers" class="pills"></div>
+      <div class="label">Trail</div><div id="sTrail" class="pills two"></div>
+      <div class="label">Rules</div><div id="sRules" class="toggles"></div>
+      <div class="label">Who goes first?</div><div id="sFirst" class="pills two"></div>
+    </div>
+    <footer class="foot"><button id="create" class="big">Create table</button><small id="sSummary" class="note"></small></footer>
+  </section>
+
+  <!-- My stars -->
+  <section id="stars" class="view page">
+    <header class="top"><span class="icon"></span><h1>My sprinkle stars</h1></header>
+    <div class="scroll" id="starsBody"></div>
+  </section>
+
+  <!-- The game -->
+  <section id="play" class="view">
+    <div class="game">
+      <header class="ghead">
+        <button id="leaveBtn" class="back" aria-label="Back to lobby"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="icon"></span><h1>Sugar Trail</h1><span id="deckLeft" class="pill"></span>
+        <button class="btn ghost" data-rules>Rules</button>
+      </header>
+      <section class="players" aria-label="Players"><div id="players" class="chips"></div><div class="logbox"><h3>What happened</h3><ol id="log"></ol></div></section>
+      <section class="stagewrap" aria-label="Trail">
+        <div id="stage"></div>
+        <div id="say" class="say" role="status" aria-live="polite"></div>
+        <button id="viewBtn" class="floatbtn">Whole trail</button>
+        <div id="waiting" class="waiting" hidden></div>
+        <div id="over" class="over" hidden></div>
+      </section>
+      <section class="tray" aria-label="Cards">
+        <button id="deck" class="deck" aria-label="Draw a card" disabled><span class="s1"></span><span class="s2"></span><span class="top"><span class="icon"></span></span><span id="tapLabel" class="tap">Tap to draw</span></button>
+        <div id="card" class="cardwrap"></div>
+        <div class="side"><b id="turnText"></b><span id="hint"></span><div class="row"><button id="autoBtn" class="btn small"></button><button id="speakBtn" class="btn small"></button></div></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <a href="#lobby" data-v="lobby"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Lobby</a>
+  <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create</a>
+  <a href="#stars" data-v="stars"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Stars</a>
+</nav>
+
+<div id="login" class="login" hidden>
+  <div class="box"><span class="icon"></span><h2>Sugar Trail</h2><p id="loginMsg">Open Sugar Trail from the family launcher to sign in.</p>
+    <form id="devLogin" hidden><input id="devName" placeholder="Your name" maxlength="24" autocomplete="off"><button class="big">Play</button></form></div>
+</div>
+<div id="M" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
