@@ -4,6 +4,7 @@ import { net, type RoomListing } from './net.js';
 import { app } from './state.js';
 import { enter, inTable, leave } from './table.js';
 import { $, ask, esc, toast } from './ui.js';
+import { bridge } from './launcher-bridge.js';
 
 let lobby: Room | null = null;
 let rooms: RoomListing[] = [];
@@ -29,6 +30,9 @@ export async function connectLobby() {
   lobby.onMessage('chatHistory', () => {});
   lobby.onMessage('online', (ps: { id: string; name: string }[]) => { $('#online').textContent = `${ps.length} family online`; $('#online').title = ps.map(p => p.name).join(', '); });
   lobby.onMessage('me', () => {});
+  // Opened from a friend's invite: go straight to their table.
+  const invitedTo = bridge.takeJoin();
+  if (invitedTo) void joinRoom(() => net.joinTable(invitedTo, app.settings.game.pal));
   lobby.onLeave(() => { lobby = null; $('#lobbyState').textContent = 'Lost the lobby. Reconnecting…'; setTimeout(connectLobby, 2000); });
 }
 
