@@ -19,6 +19,23 @@ export function pawnSvg(pal: number, size = 34): string {
   return `<svg viewBox="0 0 60 84" width="${size}" height="${Math.round(size * 1.4)}" aria-hidden="true">${ears}<path d="M8 76 C8 42 16 23 30 23 C44 23 52 42 52 76Z" fill="${p.color}"/><path d="M38 27 C48 36 52 52 52 76 L43 76 C45 56 43 40 38 27Z" fill="#000" opacity=".14"/><ellipse cx="20" cy="40" rx="5" ry="9" fill="#fff" opacity=".55"/><circle cx="16" cy="62" r="1.6" fill="#fff" opacity=".8"/><circle cx="44" cy="63" r="1.6" fill="#fff" opacity=".8"/><circle cx="30" cy="69" r="1.6" fill="#fff" opacity=".8"/><circle cx="24" cy="49" r="3.6" fill="#2a1630"/><circle cx="36" cy="49" r="3.6" fill="#2a1630"/><circle cx="25.2" cy="47.8" r="1.2" fill="#fff"/><circle cx="37.2" cy="47.8" r="1.2" fill="#fff"/><path d="M26 56 Q30 60 34 56" stroke="#2a1630" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="19" cy="55" r="3" fill="#ff7aa8" opacity=".6"/><circle cx="41" cy="55" r="3" fill="#ff7aa8" opacity=".6"/><ellipse cx="30" cy="76" rx="22" ry="5" fill="${p.dark}"/></svg>`;
 }
 
+/**
+ * A pal drawn as one of the Locker's Sugar Trail racers (Gumdrop, Lollipop, Cupcake). The pal's colour stays,
+ * so everyone can still tell the pals apart; anything else (or no racer) is the normal gumdrop pal.
+ */
+export function racerSvg(pal: number, racer: string | null | undefined, size = 34): string {
+  const p = PAL_ART[pal] ?? PAL_ART[0];
+  const svg = (body: string) => `<svg viewBox="0 0 60 84" width="${size}" height="${Math.round(size * 1.4)}" aria-hidden="true">${body}</svg>`;
+  const face = (y: number) => `<circle cx="24" cy="${y}" r="3" fill="#3b2a3a"/><circle cx="36" cy="${y}" r="3" fill="#3b2a3a"/><path d="M25 ${y + 7} Q30 ${y + 11} 35 ${y + 7}" stroke="#3b2a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if (racer === 'gum') return svg(`<path d="M8 76 C8 40 18 18 30 18 C42 18 52 40 52 76Z" fill="${p.color}"/><path d="M8 76 C8 40 18 18 30 18 C42 18 52 40 52 76Z" fill="none" stroke="${p.dark}" stroke-width="2"/>`
+    + [[18, 40], [38, 34], [28, 62], [44, 58], [16, 64], [30, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity=".8"/>`).join('') + face(46));
+  if (racer === 'lolli') return svg(`<rect x="27.5" y="44" width="5" height="38" rx="2.5" fill="#fff" stroke="#d8cfc4"/><circle cx="30" cy="28" r="22" fill="${p.color}" stroke="${p.dark}" stroke-width="2"/>`
+    + `<path d="M30 28 m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" fill="none" stroke="#fff" stroke-width="3" opacity=".75"/>` + face(24));
+  if (racer === 'cupcake') return svg(`<path d="M12 50 L48 50 L43 80 L17 80Z" fill="${p.dark}"/><path d="M18 50 L21 80 M26 50 L27 80 M34 50 L33 80 M42 50 L39 80" stroke="#fff" stroke-width="1.5" opacity=".5"/>`
+    + `<path d="M8 52 C4 40 14 32 20 34 C20 22 40 20 42 32 C50 30 58 42 52 52Z" fill="${p.color}" stroke="${p.dark}" stroke-width="1.5"/><circle cx="31" cy="20" r="5.5" fill="#e11d48"/><path d="M31 15 Q34 8 38 8" stroke="#166534" stroke-width="2" fill="none"/>` + face(40));
+  return pawnSvg(pal, size);
+}
+
 export const COLOR_HEX: Record<Color, { c: string; d: string }> = {
   red: { c: '#ef4444', d: '#b91c1c' }, purple: { c: '#a855f7', d: '#7e22ce' }, yellow: { c: '#facc15', d: '#ca8a04' },
   blue: { c: '#3b82f6', d: '#1d4ed8' }, orange: { c: '#fb923c', d: '#c2410c' }, green: { c: '#22c55e', d: '#15803d' },
