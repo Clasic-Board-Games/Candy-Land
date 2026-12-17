@@ -1,5 +1,5 @@
 import { TRAILS, PLACE_NAMES, type Step, type Trail, type TrailId } from '@sugar/rules';
-import { COLOR_HEX, SHAPE_CLIP, pawnSvg, placeSvg } from './art.js';
+import { COLOR_HEX, SHAPE_CLIP, placeSvg, racerSvg } from './art.js';
 
 interface Pt { x: number; y: number; a: number }
 
@@ -117,17 +117,20 @@ export class Board3D {
   }
 
   /** Put pawns where the game says they are, without animation. */
+  /** Each seat's Sugar Trail racer from the launcher Locker (null = the normal pal). */
+  racers: (string | null)[] = [];
   place(pals: number[], pos: number[], turn: number) {
     if (!this.trail) return;
     while (this.pawns.length > pals.length) this.pawns.pop()!.remove();
     pals.forEach((pal, i) => {
       let el = this.pawns[i];
-      if (!el || el.dataset.pal !== String(pal)) {
+      const look = `${pal}|${this.racers[i] ?? ''}`;
+      if (!el || el.dataset.pal !== look) {
         el?.remove();
         el = document.createElement('div');
         el.className = 'pawn';
-        el.dataset.pal = String(pal);
-        el.innerHTML = `<div class="shadow"></div><div class="bb pawnbb"><div class="hop">${pawnSvg(pal, 34)}</div></div>`;
+        el.dataset.pal = look;
+        el.innerHTML = `<div class="shadow"></div><div class="bb pawnbb"><div class="hop">${racerSvg(pal, this.racers[i], 34)}</div></div>`;
         this.plane.appendChild(el);
         this.pawns[i] = el;
       }

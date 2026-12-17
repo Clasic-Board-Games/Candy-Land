@@ -1,5 +1,6 @@
 import type { Room } from 'colyseus.js';
 import { cardName, COLOR_NAMES, PALS, PLACE_NAMES, TRAILS, type Card, type GameView, type LastMove } from '@sugar/rules';
+import { gameLook, onLooksChange, wantLooks } from './cosmetics.js';
 import { COLOR_HEX, PAL_ART, SHAPE_CLIP, pawnSvg, placeSvg } from './art.js';
 import { Board3D } from './board3d.js';
 import { forget, net, remember, type TableInfo } from './net.js';
@@ -111,6 +112,9 @@ function onTable() {
   if (!T) return;
   const v = T.view;
   board ??= new Board3D($('#stage'));
+  // Locker looks: each seat's Sugar Trail racer (Gumdrop, Lollipop, Cupcake) in their pal's colour.
+  wantLooks(T.seats.filter(s => !s.bot).map(s => s.id));
+  board.racers = T.seats.map(s => (s.bot ? null : (gameLook(s.id)?.a[2] as string | undefined) ?? null));
   const trail = (v?.rules.trail ?? T.settings.trail);
   if (trail !== lastTrail) { board.setTrail(trail); lastTrail = trail; shownN = -1; }
   if (!v) {
@@ -313,3 +317,5 @@ export function initTable() {
     if (b.hasAttribute('data-lobby')) void leave();
   });
 }
+
+onLooksChange(() => { if (T && board) { shownN = -1; onTable(); } });
