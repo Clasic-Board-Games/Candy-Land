@@ -1,0 +1,11 @@
+{
+  "id": "sugar-trail",
+  "name": "Sugar Trail",
+  "blurb": "Draw a colour card and hop down the candy trail to the Frosting Castle.",
+  "color": "#ff8fc7",
+  "icon": "icon.svg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "bots": true,
+  "minutes": 15
+}
