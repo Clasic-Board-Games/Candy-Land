@@ -1,4 +1,5 @@
 // Built by car/build.mjs from car/src (npm run build:car). Do not edit.
+"use strict";
 (() => {
   // packages/rules/src/trail.ts
   var COLORS = ["red", "purple", "yellow", "blue", "orange", "green"];
@@ -264,7 +265,7 @@
               continue;
             }
             game2.render(ctx2.state, null);
-            await sdk().cover(t, game2.coverNote?.(ctx2.state, t));
+            if (!game2.noCover) await sdk().cover(t, game2.coverNote?.(ctx2.state, t));
             game2.render(ctx2.state, t);
             return;
           }
