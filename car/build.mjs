@@ -13,5 +13,7 @@ await build({
   charset: 'utf8',
   legalComments: 'none',
   banner: { js: '// Built by car/build.mjs from car/src (npm run build:car). Do not edit.' },
+  // The online game's own board and art (packages/client) import the rules by package name.
+  alias: { '@sugar/rules': path.join(here, '..', 'packages', 'rules', 'src', 'index.ts') },
   logLevel: 'warning',
 });
