@@ -3,16 +3,26 @@
   "private": true,
   "version": "0.1.0",
   "description": "Sugar Trail: a 3D color-card race to the Frosting Castle for little kids and their family",
-  "workspaces": ["packages/rules", "packages/server", "packages/launcher-mock", "packages/client"],
+  "workspaces": [
+    "packages/rules",
+    "packages/server",
+    "packages/launcher-mock",
+    "packages/client"
+  ],
   "scripts": {
     "build": "npm run build -w @sugar/rules && npm run build -w @sugar/server && npm run build -w @sugar/launcher-mock && npm run build -w @sugar/client",
     "test": "npm test -w @sugar/rules && npm test -w @sugar/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "dev": "npm run build -w @sugar/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @sugar/launcher-mock\" \"npm run dev -w @sugar/server\" \"npm run dev -w @sugar/client\""
+    "dev": "npm run build -w @sugar/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @sugar/launcher-mock\" \"npm run dev -w @sugar/server\" \"npm run dev -w @sugar/client\"",
+    "build:car": "node car/build.mjs",
+    "typecheck:car": "tsc -p car/tsconfig.json"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
+    "esbuild": "0.28.2",
     "typescript": "^5.7.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
