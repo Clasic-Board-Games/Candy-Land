@@ -7,6 +7,7 @@ import { forget, net, remember, type TableInfo } from './net.js';
 import { setSetting, app } from './state.js';
 import { $, esc, toast } from './ui.js';
 import { bridge } from './launcher-bridge.js';
+import { turnAlerts } from './launcher-turn.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -92,6 +93,7 @@ export async function enter(r: Room) {
 }
 
 export async function leave(goLobby = true) {
+  turnAlerts.report(null);
   const r = room;
   room = null; T = null; forget(); bridge.setTable(null);
   clearTimeout(autoT);
@@ -209,9 +211,12 @@ function renderAll(v: GameView | null) {
     const k = `${v.last?.n ?? 0}:${v.turn}:${T.status}`;
     if (k !== turnKey && T.status === 'playing') {
       turnKey = k;
+      // The launcher plays the turn sound; Sugar Trail reads names out loud by default (kids).
+      turnAlerts.report({ key: k, isMe: !T.spectator && me !== null && v.turn === me, name: turnName, names: true });
       setTimeout(() => { if (!busy && T?.view?.turn === v.turn) say(myTurn ? 'Your turn! Tap the deck.' : `${turnName}'s turn`); }, v.last ? 700 : 0);
     }
   }
+  if (!v || T.status !== 'playing') turnAlerts.report(null);
   // Log (wide screens)
   $('#log').innerHTML = v ? [...v.log].reverse().slice(0, 8).map(l => `<li>${esc(l.text)}</li>`).join('') : '';
   renderOver(v);
